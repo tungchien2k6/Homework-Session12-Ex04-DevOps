@@ -1,0 +1,16 @@
+Trước khi sửa ("8080:8080"): 
+Khi không khai báo địa chỉ IP ở phía trước, Docker mặc định gắn (bind) cổng 8080 
+vào giao diện 0.0.0.0 (tất cả card mạng, bao gồm cả card mạng Public). Đồng thời, 
+Docker tự động chèn rule DNAT vào chuỗi DOCKER của iptables nằm trước các rule 
+của UFW. Kết quả là gói tin từ Internet đi thẳng vào container mà bỏ qua UFW.
+
+Sau khi sửa ("127.0.0.1:8080:8080"):
+
+- Chặn đứng từ Internet: Cổng 8080 chỉ lắng nghe trên giao diện loopback 
+(127.0.0.1) của máy chủ. Mọi yêu cầu kết nối trực tiếp tới http://<Public-IP-VPS>:8080 
+từ bên ngoài đều bị từ chối ngay ở tầng mạng, không phụ thuộc vào việc UFW có chặn 
+được Docker iptables hay không.
+
+- Nginx vẫn hoạt động bình thường: Vì Nginx chạy trực tiếp trên cùng máy chủ VPS 
+(cổng 80/443), nó vẫn chuyển tiếp (proxy) request vào http://127.0.0.1:8080 hoặc 
+http://localhost:8080 thông qua mạng nội bộ của máy chủ.
